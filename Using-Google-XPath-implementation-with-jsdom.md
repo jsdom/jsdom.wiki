@@ -11,7 +11,8 @@ require('jsdom').env({
     window.wgxpath.install(window, true);
     console.log(window.document.evaluate('.//title', window.document.documentElement,
             null, window.XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue.textContent);
-}});
+  }
+});
 ```
 
 2) By using Node.js version of wgxpath (`wgxpath.install-node.js`) as a module:
@@ -25,7 +26,8 @@ require('jsdom').env({
     wgxpath.install(window, true);
     console.log(window.document.evaluate('.//title', window.document.documentElement,
             null, window.XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue.textContent);
-}});
+  }
+});
 ````
 You can also install [the NPM version](https://www.npmjs.com/package/wgxpath).
 
