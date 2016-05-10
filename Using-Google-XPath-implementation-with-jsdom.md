@@ -5,7 +5,7 @@ As of May 2016, jsdom XPath implementation is a subject to rewrite. If need be, 
 ```javascript
 require('jsdom').env({
   url: 'https://www.w3.org/TR/xpath/',
-  scripts: [`${__dirname}\\wgxpath.install.js`],
+  scripts: [require('path').join(__dirname, 'wgxpath.install.js')],
   // or from Net: [`https://github.com/google/wicked-good-xpath/releases/download/1.3.0/wgxpath.install.js`],
   done: (err, window) => {
     window.wgxpath.install(window, true);
