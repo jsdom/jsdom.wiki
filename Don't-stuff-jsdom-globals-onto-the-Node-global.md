@@ -44,7 +44,7 @@ Here's an example of how to load a library into a separate jsdom window created 
 
 ```js
 const jsdom = require("jsdom");
-const myLibrary = fs.readFileSync(require.resolve("../../whatever.js"));
+const myLibrary = fs.readFileSync(require.resolve("../../whatever.js"), { encoding: "utf-8" });
 
 let window;
 beforeEach(() => {
