@@ -23,7 +23,7 @@ const myLibrary = fs.readFileSync(require.resolve("../../whatever.js"), { encodi
 
 const scriptEl = document.createElement("script");
 scriptEl.textContent = myLibrary;
-window.document.body.textContent = myLibrary;
+window.document.body.appendChild(scriptEl);
 ```
 
 or you can use `jsdom.env`'s `scripts` option:
