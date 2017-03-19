@@ -1,5 +1,3 @@
-# jsdom vs. PhantomJS
-
 Some people wonder what the differences are between jsdom and [PhantomJS](http://phantomjs.org/), and when you would use one over the other. Here we attempt to explain some of the differences, and why we find jsdom to be a pleasure to use for testing and scraping use cases.
 
 ## PhantomJS is a complete browser
