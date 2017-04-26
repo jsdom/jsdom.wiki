@@ -5,7 +5,7 @@ A common antipattern we see when people use jsdom is copying globals from a jsdo
 Instead, you should run the code inside the jsdom context itself. There are a variety of ways to do this. If you need to run a string of code, you can do
 
 ```js
-const window = jsdom.jsdom().defaultView;
+const { window } = new JSDOM(``, { runScripts: "outside-only" });
 
 window.eval(`
   // This code executes in the jsdom global scope
@@ -15,27 +15,15 @@ window.eval(`
 assert(window.globalVariable === true);
 ```
 
-If you want to load a file into jsdom, you can either do it manually by creating a script element:
+If you want to load a file into jsdom, you can do it by creating a script element:
 
 ```js
-const window = jsdom.jsdom().defaultView;
-const myLibrary = fs.readFileSync(require.resolve("../../whatever.js"), { encoding: "utf-8" });
+const { window } = new JSDOM(``, { runScripts: "dangerously" });
+const myLibrary = fs.readFileSync("../../whatever.js", { encoding: "utf-8" });
 
-const scriptEl = document.createElement("script");
+const scriptEl = window.document.createElement("script");
 scriptEl.textContent = myLibrary;
 window.document.body.appendChild(scriptEl);
-```
-
-or you can use `jsdom.env`'s `scripts` option:
-
-```js
-jsdom.env({
-  html: "",
-  scripts: [require.resolve("../../whatever.js")],
-  done(err, window) {
-    // your code here
-  }
-});
 ```
 
 ## An example in a test runner
@@ -43,18 +31,17 @@ jsdom.env({
 Here's an example of how to load a library into a separate jsdom window created for each test:
 
 ```js
-const jsdom = require("jsdom");
+const { JSDOM } = require("jsdom");
 const myLibrary = fs.readFileSync(require.resolve("../../whatever.js"), { encoding: "utf-8" });
 
 let window;
 beforeEach(() => {
-  const document = jsdom.jsdom();
-  window = document.defaultView;
+  window = (new JSDOM()).window;
 
   // Execute my library by inserting a <script> tag containing it.
-  const scriptEl = document.createElement("script");
+  const scriptEl = window.document.createElement("script");
   scriptEl.textContent = myLibraryToTest;
-  document.body.appendChild(scriptEl);
+  window.document.body.appendChild(scriptEl);
 });
 
 it("should do the right thing", () => {
