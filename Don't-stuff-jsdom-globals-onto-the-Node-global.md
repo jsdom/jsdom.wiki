@@ -36,7 +36,7 @@ const myLibrary = fs.readFileSync(require.resolve("../../whatever.js"), { encodi
 
 let window;
 beforeEach(() => {
-  window = (new JSDOM()).window;
+  window = (new JSDOM(``, { runScripts: "dangerously" })).window;
 
   // Execute my library by inserting a <script> tag containing it.
   const scriptEl = window.document.createElement("script");
