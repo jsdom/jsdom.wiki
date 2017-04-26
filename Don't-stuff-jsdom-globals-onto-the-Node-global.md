@@ -32,7 +32,7 @@ Here's an example of how to load a library into a separate jsdom window created 
 
 ```js
 const { JSDOM } = require("jsdom");
-const myLibrary = fs.readFileSync(require.resolve("../../whatever.js"), { encoding: "utf-8" });
+const myLibrary = fs.readFileSync("../../whatever.js", { encoding: "utf-8" });
 
 let window;
 beforeEach(() => {
