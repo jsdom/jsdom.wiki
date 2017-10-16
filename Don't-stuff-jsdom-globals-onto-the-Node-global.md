@@ -40,7 +40,7 @@ beforeEach(() => {
 
   // Execute my library by inserting a <script> tag containing it.
   const scriptEl = window.document.createElement("script");
-  scriptEl.textContent = myLibraryToTest;
+  scriptEl.textContent = myLibrary;
   window.document.body.appendChild(scriptEl);
 });
 
