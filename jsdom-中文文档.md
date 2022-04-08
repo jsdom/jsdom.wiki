@@ -1,5 +1,5 @@
 <h1 align="center">
-    <img width="100" height="111" src="https://ws1.sinaimg.cn/large/006tKfTcgy1fr6drt7oq5j308g09g3zi.jpg" alt=""><br>
+    <img width="100" height="111" src="https://github.com/jsdom/jsdom/raw/master/logo.svg" alt=""><br>
     jsdom
 </h1>
 
@@ -10,12 +10,12 @@ jsdom是一个纯粹由 javascript 实现的一系列 web标准，特别是 WHAT
 v10版本的 jsdom 拥有全新的 API(如下所述).旧的 API 现在仍然支持;[详细的参照文档](https://github.com/jsdom/jsdom/blob/master/lib/old-api.md)
 
 ## 基本用法
-```
+```js
 const jsdom = require("jsdom");
 const { JSDOM } = jsdom;
 ```
 为了使用 jsdom，主要用到jsdom主模块的一个命名导出的 `jsdom` 构造函数。往构造器传递一个字符串，将会得到一个 jsdom 构造实例对象，这个对象有很多实用的属性，特别是 `window` 对象:
-```
+```js
 const dom = new JSDOM(`<!DOCTYPE html><p>Hello world</p>`);
 console.log(dom.window.document.querySelector("p").textContent); // "Hello world"
 ```
@@ -23,7 +23,7 @@ console.log(dom.window.document.querySelector("p").textContent); // "Hello world
 
 生成的对象是JSDOM类的一个实例，其中包括 `window` 对象在内的许多有用的属性和方法。一般来说，它可以用来从“外部”对jsdom进行操作，而这些操作对于普通DOM API来说是不可能的。对于不需要任何功能的简单场景，我们推荐使用类似的编码模式
 
-```
+```js
 const { window } = new JSDOM(`...`);
 // or even
 const { document } = (new JSDOM(`...`)).window;
@@ -36,7 +36,7 @@ const { document } = (new JSDOM(`...`)).window;
 JSDOM构造函数接受第二个参数，可以用以下方式定制您的jsdom。
 
 ### 简单选项
-```
+```js
 const dom = new JSDOM(``, {
   url: "https://example.org/",
   referrer: "https://example.com/",
@@ -68,7 +68,7 @@ jsdom最强大的功能是它可以在jsdom中执行脚本。这些脚本可以�
 jsdom沙箱并不是万无一失的，在DOM的`<script>`内部运行的代码如果足够深入，就可以访问Node.js环境，从而访问您的计算机。
 因此，默认情况下，执行嵌入在HTML中的脚本的功能是禁用的：
 
-```
+```js
 const dom = new JSDOM(`<body>
   <script>document.body.appendChild(document.createElement("hr"));</script>
 </body>`);
@@ -78,7 +78,7 @@ dom.window.document.body.children.length === 1;
 ```
 
 要在页面内启用脚本，可以使用`runScripts:"dangerously"`选项：
-```
+```js
 const dom = new JSDOM(`<body>
   <script>document.body.appendChild(document.createElement("hr"));</script>
 </body>`, { runScripts: "dangerously" });
@@ -95,7 +95,7 @@ dom.window.document.body.children.length === 2;
 
 如果您只是试图从“外部”执行脚本，而不是通过`<script>`元素（和内联事件处理程序）从内部运行“，则可以使用`runScripts: "outside-only"`选项，该选项会启用`window.eval`：
 
-```
+```js
 const window = (new JSDOM(``, { runScripts: "outside-only" })).window;
 
 window.eval(`document.body.innerHTML = "<p>Hello, world!</p>";`);
@@ -115,7 +115,7 @@ jsdom没有渲染可视内容的能力，并且默认情况下会像无头浏览
 - 更改`document.visibilityState`以返回“visible”而不是“prerender”
 - 启用`window.requestAnimationFrame()` 和`window.cancelAnimationFrame()`方法，否则不存在
 
-```
+```js
 const window = (new JSDOM(``, { pretendToBeVisual: true })).window;
 
 window.requestAnimationFrame(timestamp => {
@@ -140,12 +140,12 @@ window.requestAnimationFrame(timestamp => {
 像网页浏览器一样，jsdom也具有“控制台”的概念。通过在文档内执行的脚本以及来自jsdom本身实现的信息和记录会从页面直接发送过来。我们将用户可控制的控制台称为“虚拟控制台”，以便将其与Node.js console API和页面内部的window.console API区分开来。
 
 默认情况下，JSDOM构造函数将返回一个具有虚拟控制台的实例，该虚拟控制台将其所有输出转发到Node.js控制台。为了创建自己的虚拟控制台并将其传递给jsdom，可以通过执行下面代码来覆盖此默认值
-```
+```js
 const virtualConsole = new jsdom.VirtualConsole();
 const dom = new JSDOM(``, { virtualConsole });
 ```
 这样的代码将创建一个没有任何行为的虚拟控制台。您可以为所有可能的控制台方法添加事件侦听器来为其提供行为：
-```
+```js
 virtualConsole.on("error", () => { ... });
 virtualConsole.on("warn", () => { ... });
 virtualConsole.on("info", () => { ... });
@@ -156,7 +156,7 @@ virtualConsole.on("dir", () => { ... });
 （**请注意**，最好在调用 `new JSDOM()`之前设置这些事件侦听器，因为在解析期间可能会发生错误或控制台调用脚本错误。）
 
 如果你只是想将虚拟控制台输出重定向到另一个控制台，比如默认的Node.js，你可以这样做
-```
+```js
 virtualConsole.sendTo(console);
 ```
 
@@ -167,7 +167,7 @@ virtualConsole.sendTo(console);
 - 由于调用jsdom没有实现的方法而导致的错误，例如window.alert，兼容性的 web 浏览器都实现了这些方法
 
 如果您使用`sendTo(c)`将错误发送给c，则默认情况下，它将使用来自`"jsdomError"`事件的信息调用console.error。如果您希望保持事件与方法调用的严格的一对一映射，并且可能自己处理`"jsdomError"`，那么您可以执行
-```
+```js
 virtualConsole.sendTo(c, { omitJSDOMErrors: true });
 ```
 
@@ -176,7 +176,7 @@ virtualConsole.sendTo(c, { omitJSDOMErrors: true });
 
 默认情况下，JSDOM构造函数将返回一个带有空cookie的实例。要创建自己的cookie jar并将其传递给jsdom，可以通过以下代码来覆盖默认值
 
-```
+```js
 const cookieJar = new jsdom.CookieJar(store, options);
 const dom = new JSDOM(``, { cookieJar });
 ```
@@ -188,7 +188,7 @@ Cookie jar包由[tough-cookie](https://www.npmjs.com/package/tough-cookie)包提
 ### 在解析之前进行干预
 
 jsdom允许您在很早的时候介入创建jsdom：**创建Window和Document对象之后，但在解析任何HTML并使用节点填充文档之前**：
-```
+```js
 const dom = new JSDOM(`<p>Hello</p>`, {
   beforeParse(window) {
     window.document.childNodes.length === 0;
@@ -206,7 +206,7 @@ const dom = new JSDOM(`<p>Hello</p>`, {
 `virtualConsole`和`cookieJar`：可以传入或者使用默认值
 
 ### 通过`serialize()`序列化document
-```
+```js
 const dom = new JSDOM(`<!DOCTYPE html>hello`);
 
 dom.serialize() === "<!DOCTYPE html><html><head></head><body>hello</body></html>";
@@ -217,7 +217,7 @@ dom.window.document.documentElement.outerHTML === "<html><head></head><body>hell
 
 ### 通过`nodeLocation(node)`获取 dom 节点的源位置信息
 `nodeLocation()`方法将查找DOM节点在源文档中的位置，并返回节点的[parse5位置信息](https://www.npmjs.com/package/parse5#options-locationinfo)：
-```
+```js
 const dom = new JSDOM(
   `<p>Hello
     <img src="foo.jpg">
@@ -243,7 +243,7 @@ console.log(dom.nodeLocation(imgEl));    // { startOffset: 13, endOffset: 32 }
 
 Node.js的内置vm模块允许您创建`Script`实例，这些脚本实例可以提前编译，然后在给定的“VM上下文”上运行多次。在这个场景背后，jsdom `Window`是一个确定的VM上下文。要访问此功能，请使用`runVMScript()`方法：
 
-```
+```js
 const { Script } = require("vm");
 
 const dom = new JSDOM(``, { runScripts: "outside-only" });
@@ -271,7 +271,7 @@ dom.window.ran === 3;
 同样，目前在jsdom中是不能够处理`navigation`相关信息的（比如设置`window.location.href ="https://example.com/"`）;这样做会导致虚拟控制台发出`"jsdomError"`，说明此功能未实现，并且没有任何变化,也将不会有新的`Window`或`Document`对象，并且现有`window.location`对象仍保持当前所有相同的属性值。
 
 但是，如果您从 jsdom 窗口之外进行演示，例如在一些创建jsdoms的测试框架中，可以使用特殊的`reconfigure()`方法覆盖其中的一个或两个：
-```
+```js
 const dom = new JSDOM();
 
 dom.window.top === dom.window;
@@ -291,7 +291,7 @@ dom.window.location.href === "https://example.com/";
 ### `fromURL()`
 
 除了JSDOM构造函数本身之外，jsdom还提供了一个返回 `Promise` 的工厂方法，用于通过URL构建一个jsdom实例
-```
+```js
 JSDOM.fromURL("https://example.com/", options).then(dom => {
   console.log(dom.serialize());
 });
@@ -311,7 +311,7 @@ JSDOM.fromURL("https://example.com/", options).then(dom => {
 ### `fromFile()`
 
 与`fromURL()`类似，jsdom还提供了一个`fromFile()`工厂方法，用于从文件名构建jsdom
-```
+```js
 JSDOM.fromFile("stuff.html", options).then(dom => {
   console.log(dom.serialize());
 });
@@ -328,7 +328,7 @@ JSDOM.fromFile("stuff.html", options).then(dom => {
 ### `fragment()`
 
 对于最简单的情况，你可能不需要一个完整的JSDOM实例及其所有相关的功能。您甚至可能不需要`Window`或`Document`！相反，你只需要解析一些HTML片段，并获得一个你可以操作的`DOM`对象。为此，我们提供了`fragment()`，它可以从给定的字符串中创建一个`DocumentFragment`：
-```
+```js
 const frag = JSDOM.fragment(`<p>Hello</p><p><strong>Hi!</strong>`);
 
 frag.childNodes.length === 2;
@@ -342,7 +342,7 @@ frag.querySelector("strong").textContent = "Why hello there!";
 
 **请注意**，对`DocumentFragments`的序列化并不像使用JSDOM对象那样容易。如果你需要序列化你的`DOM`，你应该直接使用JSDOM构造函数。但对于包含单个元素的片段的特殊情况，通过常规方法就很容易做到。
 
-```
+```js
 const frag = JSDOM.fragment(`<p>Hello</p>`);
 console.log(frag.firstChild.outerHTML); // logs "<p>Hello</p>"
 ```
@@ -389,7 +389,7 @@ jsdom的主要目标对象仍然是Node.js，因此我们使用仅存在于最�
 使用jsdom时，开发者在加载异步脚本时经常遇到麻烦。许多页面异步加载脚本，但无法分辨脚本什么时候完成，因此无法知道何时是运行代码并检查生成的DOM结构的好时机。这是一个基本的限制;我们无法预测网页上的哪些脚本会做什么，因此无法告诉您脚本何时加载完毕。
 
 这个问题可以通过几种方法来解决。如果您能控制页面逻辑，最好的方法是使用脚本加载器提供的机制来检测何时加载完成。例如，如果您使用像RequireJS这样的模块加载器，代码可能如下所示：
-```
+```js
 // On the Node.js side:
 const window = (new JSDOM(...)).window;
 window.onModulesLoaded = () => {
@@ -397,7 +397,7 @@ window.onModulesLoaded = () => {
 };
 ```
 
-```
+```js
 <!-- Inside the HTML you supply to jsdom -->
 <script>
 requirejs(["entry-module"], () => {
@@ -411,7 +411,7 @@ requirejs(["entry-module"], () => {
 ### 共享的构造函数和原型
 
 目前，对于大多数Web平台API，jsdom在多个看似独立的jsdoms之间共享相同的类定义。这将意味着，可能会出现以下情况
-```
+```js
 const dom1 = new JSDOM();
 const dom2 = new JSDOM();
 
