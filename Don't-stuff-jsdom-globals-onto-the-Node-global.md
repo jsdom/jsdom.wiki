@@ -1,4 +1,4 @@
-A common antipattern we see when people use jsdom is copying globals from a jsdom `window` onto the Node.js global, and then trying to run the code---intended for a browser---inside Node.js. **This is very bad and you should not do it.** It runs code intended for the web browser in some kind of hybrid franken-environment polluted with a ton of globals that don't make sense there, and loses all benefits of isolating your code into a jsdom window.
+A common antipattern we see when people use jsdom is copying globals from a jsdom `window` onto the Node.js global, and then trying to run the code—intended for a browser—inside Node.js. **This is very bad and you should not do it.** It runs code intended for the web browser in some kind of hybrid franken-environment polluted with a ton of globals that don't make sense there, and loses all benefits of isolating your code into a jsdom window.
 
 ## Running code inside the jsdom context
 
